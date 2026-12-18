@@ -1,0 +1,54 @@
+.confirm-modal__backdrop {
+  position: fixed;
+  inset: var(--space-0);
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background-color: var(--backdrop-overlay);
+}
+
+.confirm-modal {
+  width: 100%;
+  max-width: var(--modal-max);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--color-border-default);
+  background-color: var(--color-bg-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.confirm-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.confirm-modal__title {
+  margin: var(--space-0);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink-primary);
+}
+
+.confirm-modal__description {
+  margin: var(--space-0) var(--space-0) var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
+}
+
+.confirm-modal__actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+}
+
+@media (min-width: 48rem) {
+  .confirm-modal__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "ambientes": [
+    {
+      "value": "producao",
+      "label": "Producao",
+      "baseUrl": "https://portalunico.siscomex.gov.br/portal/"
+    },
+    {
+      "value": "validacao",
+      "label": "Validacao (Treinamento)",
+      "baseUrl": "https://val.portalunico.siscomex.gov.br/portal/"
+    },
+    {
+      "value": "homologacao",
+      "label": "Homologacao (SERPRO)",
+      "baseUrl": "https://hom.pucomex.serpro.gov.br/portal/"
+    }
+  ],
+  "roleTypes": [
+    { "value": "IMPEXP", "label": "IMPEXP (Importador / Exportador)" },
+    { "value": "HABILITAD", "label": "HABILITAD (Habilitacao no Comercio Exterior)" },
+    { "value": "RESPLEGAL", "label": "RESPLEGAL (Responsavel Legal)" },
+    { "value": "DEPOSIT", "label": "DEPOSIT (Depositario de Recinto)" },
+    { "value": "OPERPORT", "label": "OPERPORT (Operador Portuario)" },
+    { "value": "TRANSPORT", "label": "TRANSPORT (Transportador)" },
+    { "value": "AGECARGA", "label": "AGECARGA (Agente de Carga)" },
+    { "value": "AJUDESPAC", "label": "AJUDESPAC (Ajudante de Despachante)" }
+  ],
+  "validades": [
+    { "value": "90", "label": "90 dias" },
+    { "value": "180", "label": "180 dias" },
+    { "value": "365", "label": "365 dias" }
+  ],
+  "codigosErro": {
+    "PUCX-ER0101": "Header Role-Type ausente na requisicao.",
+    "PUCX-ER0102": "Perfil Role-Type invalido ou nao habilitado para este CNPJ/CPF.",
+    "PLAT-ER2033": "Bloqueio anti-uso massivo: aguarde 60 segundos entre autenticacoes.",
+    "PLAT-ER8008": "Falha na autenticacao por chave: par inativo, expirado ou revogado."
+  }
+}

@@ -1,0 +1,33 @@
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: var(--border-width) solid var(--color-border-default);
+  background-color: var(--color-bg-surface);
+  color: var(--color-ink-secondary);
+}
+
+.loading-state__spinner {
+  width: var(--spinner-size-lg);
+  height: var(--spinner-size-lg);
+  border: var(--border-width-thick) solid var(--color-border-strong);
+  border-top-color: var(--color-action-primary);
+  border-radius: var(--radius-pill);
+  animation: loading-state-spin var(--duration-spin) linear infinite;
+}
+
+.loading-state__label {
+  margin: var(--space-0);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+@keyframes loading-state-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

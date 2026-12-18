@@ -28,3 +28,9 @@
   bottom: auto;
   top: calc(100% + var(--space-2));
 }
+
+.tooltip-bubble--right {
+  left: auto;
+  right: var(--space-0);
+  transform: none;
+}

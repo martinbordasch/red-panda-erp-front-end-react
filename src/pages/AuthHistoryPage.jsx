@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ActionButton } from '../components/ActionButton';
 import { AuthHistoryRow } from '../components/AuthHistoryRow';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { CustomSelect } from '../components/CustomSelect';
 import { FeedbackBanner } from '../components/FeedbackBanner';
-import { RefreshIcon, TrashIcon, WarningIcon } from '../components/Icons';
 import { LoadingState } from '../components/LoadingState';
 import { SearchBar } from '../components/SearchBar';
 import { Tooltip } from '../components/Tooltip';
@@ -25,12 +24,12 @@ const RESULT_OPTIONS = [
 
 export function AuthHistoryPage() {
   const navigate = useNavigate();
-  const dominios = useMemo(() => getDominios(), []);
+  const dominios = getDominios();
 
-  const ambienteOptions = useMemo(
-    () => [{ value: 'todos', label: 'Todos os ambientes' }, ...dominios.ambientes],
-    [dominios.ambientes]
-  );
+  const ambienteOptions = [
+    { value: 'todos', label: 'Todos os ambientes' },
+    ...dominios.ambientes
+  ];
 
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -45,43 +44,42 @@ export function AuthHistoryPage() {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
 
-  const loadHistory = useCallback(async (forceError = simulateError) => {
+  async function loadHistory(forceError) {
     setLoading(true);
     setLoadError('');
     try {
       const data = await fetchAuthHistory({ simulateError: forceError });
       setEntries(data);
     } catch (err) {
-      setLoadError(err.message || 'Erro ao carregar historico.');
+      setLoadError(err.message || 'Erro ao carregar histórico.');
     } finally {
       setLoading(false);
     }
-  }, [simulateError]);
+  }
 
   useEffect(() => {
     loadHistory(simulateError);
-  }, [loadHistory, simulateError]);
+  }, [simulateError]);
 
-  const filteredEntries = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    return entries.filter((entry) => {
-      const matchesQuery =
-        !query ||
-        entry.descricaoChave.toLowerCase().includes(query) ||
-        entry.fiscalId.includes(query.replace(/\D/g, '') || query) ||
-        entry.roleType.toLowerCase().includes(query) ||
-        (entry.codigoErro && entry.codigoErro.toLowerCase().includes(query));
+  const query = searchTerm.trim().toLowerCase();
+  const filteredEntries = entries.filter((entry) => {
+    const queryDigits = query.replace(/\D/g, '');
+    const matchesQuery =
+      !query ||
+      entry.descricaoChave.toLowerCase().includes(query) ||
+      (queryDigits && entry.fiscalId.includes(queryDigits)) ||
+      entry.roleType.toLowerCase().includes(query) ||
+      (entry.codigoErro && entry.codigoErro.toLowerCase().includes(query));
 
-      const matchesResult =
-        resultFilter === 'todos' || entry.resultado === resultFilter;
-      const matchesAmbiente =
-        ambienteFilter === 'todos' || entry.ambiente === ambienteFilter;
+    const matchesResult =
+      resultFilter === 'todos' || entry.resultado === resultFilter;
+    const matchesAmbiente =
+      ambienteFilter === 'todos' || entry.ambiente === ambienteFilter;
 
-      return matchesQuery && matchesResult && matchesAmbiente;
-    });
-  }, [entries, searchTerm, resultFilter, ambienteFilter]);
+    return matchesQuery && matchesResult && matchesAmbiente;
+  });
 
-  const handleConfirmClear = async () => {
+  async function handleConfirmClear() {
     setClearing(true);
     try {
       await clearAuthHistory();
@@ -89,14 +87,14 @@ export function AuthHistoryPage() {
       setConfirmClearOpen(false);
       setBanner({
         variant: 'info',
-        message: 'Historico local limpo. Voce pode restaurar os dados iniciais a qualquer momento.'
+        message: 'Histórico local limpo. Você pode restaurar os dados iniciais a qualquer momento.'
       });
     } finally {
       setClearing(false);
     }
-  };
+  }
 
-  const handleRestoreDemo = async () => {
+  async function handleRestoreDemo() {
     setLoading(true);
     setSimulateError(false);
     setLoadError('');
@@ -105,18 +103,18 @@ export function AuthHistoryPage() {
       setEntries(fresh.autenticacoes);
       setBanner({
         variant: 'success',
-        message: 'Historico inicial restaurado a partir do arquivo JSON.'
+        message: 'Histórico inicial restaurado a partir do arquivo JSON.'
       });
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const clearFilters = () => {
+  function clearFilters() {
     setSearchTerm('');
     setResultFilter('todos');
     setAmbienteFilter('todos');
-  };
+  }
 
   const hasFilters =
     Boolean(searchTerm.trim()) || resultFilter !== 'todos' || ambienteFilter !== 'todos';
@@ -125,24 +123,23 @@ export function AuthHistoryPage() {
     <div>
       <header className="history-header">
         <div>
-          <h1 className="history-header__title">Historico de autenticacoes</h1>
+          <h1 className="history-header__title">Histórico de autenticações</h1>
           <p className="history-header__subtitle">
-            Registro simulado das chamadas ao endpoint /api/autenticar/chave-acesso do Portal Unico.
+            Registro simulado das chamadas ao endpoint /api/autenticar/chave-acesso do Portal Único.
           </p>
         </div>
 
         <div className="history-header__actions">
           <ActionButton variant="secondary" onClick={handleRestoreDemo}>
-            <RefreshIcon size="sm" />
-            <span>Restaurar JSON inicial</span>
+            Restaurar JSON inicial
           </ActionButton>
           {entries.length > 0 && (
             <ActionButton
               variant="destructive"
+              subtle
               onClick={() => setConfirmClearOpen(true)}
             >
-              <TrashIcon size="sm" />
-              <span>Limpar historico</span>
+              Limpar histórico
             </ActionButton>
           )}
         </div>
@@ -157,13 +154,14 @@ export function AuthHistoryPage() {
           />
         )}
 
-        <section className="history-toolbar" aria-label="Filtros do historico">
+        <section className="history-toolbar" aria-label="Filtros do histórico">
           <SearchBar
+            id="busca-historico"
             value={searchTerm}
             onChange={setSearchTerm}
             onClear={() => setSearchTerm('')}
-            placeholder="Buscar por chave, CNPJ, Role-Type ou codigo de erro"
-            label="Buscar no historico de autenticacoes"
+            placeholder="Buscar por chave, CNPJ, Role-Type ou código de erro"
+            label="Buscar no histórico de autenticações"
           />
 
           <div className="history-toolbar__filters">
@@ -187,20 +185,19 @@ export function AuthHistoryPage() {
                 ? '1 registro encontrado'
                 : `${filteredEntries.length} registros encontrados`}
             </p>
-            <Tooltip text="Alternar simulacao de erro na leitura do JSON de historico">
+            <Tooltip align="right" text="Alternar simulação de erro na leitura do JSON de histórico">
               <ActionButton
                 variant="secondary"
                 size="sm"
                 onClick={() => setSimulateError((prev) => !prev)}
               >
-                <WarningIcon size="sm" />
-                <span>{simulateError ? 'Desativar falha simulada' : 'Simular erro de leitura'}</span>
+                {simulateError ? 'Desativar falha simulada' : 'Simular erro de leitura'}
               </ActionButton>
             </Tooltip>
           </div>
         </section>
 
-        {loading && <LoadingState label="Carregando historico de autenticacoes..." />}
+        {loading && <LoadingState label="Carregando histórico de autenticações..." />}
 
         {!loading && loadError && (
           <FeedbackBanner
@@ -221,7 +218,7 @@ export function AuthHistoryPage() {
             <p className="history-empty__text">
               {hasFilters
                 ? 'Nenhuma tentativa corresponde aos filtros selecionados.'
-                : 'O historico local de autenticacoes esta vazio.'}
+                : 'O histórico local de autenticações está vazio.'}
             </p>
             {hasFilters ? (
               <ActionButton variant="secondary" onClick={clearFilters}>
@@ -236,7 +233,7 @@ export function AuthHistoryPage() {
         )}
 
         {!loading && !loadError && filteredEntries.length > 0 && (
-          <section className="history-list" aria-label="Registros de autenticacao">
+          <section className="history-list" aria-label="Registros de autenticação">
             {filteredEntries.map((entry) => (
               <AuthHistoryRow
                 key={entry.id}
@@ -250,9 +247,9 @@ export function AuthHistoryPage() {
 
       <ConfirmModal
         open={confirmClearOpen}
-        title="Limpar historico local"
-        description="Deseja remover todos os registros de autenticacao armazenados no navegador?"
-        confirmLabel="Limpar historico"
+        title="Limpar histórico local"
+        description="Deseja remover todos os registros de autenticação armazenados no navegador?"
+        confirmLabel="Limpar histórico"
         cancelLabel="Cancelar"
         confirmVariant="destructive"
         loading={clearing}

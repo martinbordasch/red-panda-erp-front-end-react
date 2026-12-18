@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckIcon, ChevronDownIcon } from './Icons';
 import './CustomSelect.css';
 
@@ -7,16 +7,16 @@ export function CustomSelect({
   options,
   value,
   onChange,
-  placeholder = 'Selecione uma opcao',
+  placeholder = 'Selecione uma opção',
   disabled = false,
   error = '',
   id = ''
 }) {
-  const generatedId = useId();
-  const triggerId = id || `select-trigger-${generatedId}`;
-  const labelId = `select-label-${generatedId}`;
-  const listboxId = `select-list-${generatedId}`;
-  const errorId = `select-error-${generatedId}`;
+  const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  const triggerId = id || `select-${slug}`;
+  const labelId = `${triggerId}-label`;
+  const listboxId = `${triggerId}-list`;
+  const errorId = `${triggerId}-error`;
 
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
@@ -37,11 +37,11 @@ export function CustomSelect({
       return undefined;
     }
 
-    const handleOutsideClick = (event) => {
+    function handleOutsideClick(event) {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
         setOpen(false);
       }
-    };
+    }
 
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
@@ -49,7 +49,7 @@ export function CustomSelect({
 
   const selectedOption = options.find((opt) => opt.value === value);
 
-  const commitSelection = (index) => {
+  function selectOption(index) {
     const chosen = options[index];
     if (!chosen) {
       return;
@@ -57,9 +57,9 @@ export function CustomSelect({
     onChange(chosen.value);
     setOpen(false);
     triggerRef.current?.focus();
-  };
+  }
 
-  const handleKeyDown = (event) => {
+  function handleKeyDown(event) {
     if (disabled || options.length === 0) {
       return;
     }
@@ -91,42 +91,15 @@ export function CustomSelect({
       return;
     }
 
-    if (event.key === 'Home' && open) {
-      event.preventDefault();
-      setActiveIndex(0);
-      return;
-    }
-
-    if (event.key === 'End' && open) {
-      event.preventDefault();
-      setActiveIndex(options.length - 1);
-      return;
-    }
-
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       if (!open) {
         setOpen(true);
       } else {
-        commitSelection(activeIndex);
-      }
-      return;
-    }
-
-    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-      const char = event.key.toLowerCase();
-      const start = (activeIndex + 1) % options.length;
-      const ordered = [...options.slice(start), ...options.slice(0, start)];
-      const match = ordered.find((opt) => opt.label.toLowerCase().startsWith(char));
-      if (match) {
-        const matchIndex = options.indexOf(match);
-        setActiveIndex(matchIndex);
-        if (!open) {
-          onChange(match.value);
-        }
+        selectOption(activeIndex);
       }
     }
-  };
+  }
 
   return (
     <div className="custom-select" ref={containerRef}>
@@ -145,7 +118,6 @@ export function CustomSelect({
         aria-controls={listboxId}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={error ? errorId : undefined}
-        aria-activedescendant={open && options[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
         disabled={disabled}
         className="custom-select__trigger"
         onClick={() => setOpen((prev) => !prev)}
@@ -175,7 +147,6 @@ export function CustomSelect({
             return (
               <li
                 key={option.value}
-                id={`${listboxId}-${index}`}
                 role="option"
                 aria-selected={isSelected}
                 className={[
@@ -188,7 +159,7 @@ export function CustomSelect({
                 onMouseEnter={() => setActiveIndex(index)}
                 onMouseDown={(e) => {
                   e.preventDefault();
-                  commitSelection(index);
+                  selectOption(index);
                 }}
               >
                 <span>{option.label}</span>

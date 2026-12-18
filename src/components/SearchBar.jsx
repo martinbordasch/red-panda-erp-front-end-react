@@ -1,19 +1,17 @@
-import { useId } from 'react';
 import { ActionButton } from './ActionButton';
 import { CloseIcon, SearchIcon } from './Icons';
 import './SearchBar.css';
 
 export function SearchBar({
+  id = 'campo-busca',
   value,
   onChange,
   onSubmit,
   onClear,
-  placeholder = 'Buscar por CNPJ, CPF, descricao ou Client-Id',
+  placeholder = 'Buscar por CNPJ, CPF, descrição ou Client-Id',
   label = 'Buscar registros',
   buttonLabel = 'Buscar'
 }) {
-  const inputId = useId();
-
   const handleSubmit = (event) => {
     event.preventDefault();
     if (typeof onSubmit === 'function') {
@@ -23,13 +21,13 @@ export function SearchBar({
 
   return (
     <form className="search-bar" role="search" onSubmit={handleSubmit}>
-      <label htmlFor={inputId} className="sr-only">
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
       <div className="search-bar__field">
         <SearchIcon size="sm" className="search-bar__icon" />
         <input
-          id={inputId}
+          id={id}
           type="search"
           className="search-bar__input"
           value={value}

@@ -165,6 +165,13 @@
   color: var(--color-ink-primary);
 }
 
+.detail-history__list {
+  border: var(--border-width) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+  overflow: hidden;
+}
+
 .detail-history__empty {
   margin: var(--space-0);
   padding: var(--space-5);

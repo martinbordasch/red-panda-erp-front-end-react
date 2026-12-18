@@ -78,6 +78,21 @@
   background-color: var(--color-action-danger-active);
 }
 
+.action-button--destructive-subtle {
+  background-color: transparent;
+  color: var(--color-action-danger-hover);
+  border-color: transparent;
+}
+
+.action-button--destructive-subtle:hover:not(:disabled) {
+  background-color: var(--color-action-danger-soft);
+  border-color: var(--color-action-danger-border);
+}
+
+.action-button--destructive-subtle:active:not(:disabled) {
+  background-color: var(--color-action-danger-soft);
+}
+
 .action-button--ghost {
   background-color: transparent;
   color: var(--color-ink-secondary);

@@ -3,26 +3,30 @@ import initialAutenticacoes from '../data/autenticacoes.json';
 import dominios from '../data/dominios.json';
 
 const STORAGE_KEYS = {
-  chaves: 'redpanda_pucomex_chaves_v1',
-  auths: 'redpanda_pucomex_auths_v1'
+  chaves: 'redpanda_pucomex_chaves_v2',
+  auths: 'redpanda_pucomex_auths_v2'
 };
 
-function delay(ms = 280) {
+function delay(ms = 260) {
   return new Promise((resolve) => {
     window.setTimeout(resolve, ms);
   });
+}
+
+function copyList(list) {
+  return list.map((item) => ({ ...item }));
 }
 
 function readStore(storageKey, fallbackData) {
   try {
     const raw = window.localStorage.getItem(storageKey);
     if (!raw) {
-      return structuredClone(fallbackData);
+      return copyList(fallbackData);
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : structuredClone(fallbackData);
+    return Array.isArray(parsed) ? parsed : copyList(fallbackData);
   } catch {
-    return structuredClone(fallbackData);
+    return copyList(fallbackData);
   }
 }
 
@@ -30,7 +34,7 @@ function writeStore(storageKey, data) {
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(data));
   } catch {
-    // Ignore storage quota errors in private browsing contexts
+    // Ignora falha de cota no armazenamento local
   }
 }
 
@@ -47,9 +51,9 @@ function computeExpirationDate(daysCount) {
 }
 
 function generateMockToken() {
-  const bytes = new Uint8Array(12);
-  window.crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  const partA = Math.random().toString(16).slice(2, 10);
+  const partB = Date.now().toString(16).slice(-8);
+  return `${partA}${partB}`;
 }
 
 export function getDominios() {
@@ -57,15 +61,15 @@ export function getDominios() {
 }
 
 export async function fetchKeys({ simulateError = false } = {}) {
-  await delay(300);
+  await delay(280);
   if (simulateError) {
-    throw new Error('Erro ao carregar dados: falha simulada de comunicacao com o Portal Unico.');
+    throw new Error('Erro ao carregar dados: falha simulada de comunicação com o Portal Único.');
   }
   return readStore(STORAGE_KEYS.chaves, initialChaves);
 }
 
 export async function fetchKeyById(id, { simulateError = false } = {}) {
-  await delay(240);
+  await delay(220);
   if (simulateError) {
     throw new Error('Erro ao carregar dados da chave selecionada.');
   }
@@ -74,7 +78,7 @@ export async function fetchKeyById(id, { simulateError = false } = {}) {
 }
 
 export async function createKey(payload) {
-  await delay(340);
+  await delay(300);
   const list = readStore(STORAGE_KEYS.chaves, initialChaves);
   const fiscalDigits = String(payload.fiscalId || '').replace(/\D/g, '');
 
@@ -83,7 +87,7 @@ export async function createKey(payload) {
   );
   if (duplicate) {
     throw new Error(
-      'Ja existe um par de chaves cadastrado para este CPF/CNPJ no ambiente selecionado.'
+      'Já existe um par de chaves cadastrado para este CPF/CNPJ no ambiente selecionado.'
     );
   }
 
@@ -109,11 +113,11 @@ export async function createKey(payload) {
 }
 
 export async function updateKey(id, payload) {
-  await delay(320);
+  await delay(280);
   const list = readStore(STORAGE_KEYS.chaves, initialChaves);
   const index = list.findIndex((item) => item.id === id);
   if (index === -1) {
-    throw new Error('Chave nao encontrada para atualizacao.');
+    throw new Error('Chave não encontrada para atualização.');
   }
 
   const fiscalDigits = String(payload.fiscalId || '').replace(/\D/g, '');
@@ -123,7 +127,7 @@ export async function updateKey(id, payload) {
   );
   if (duplicate) {
     throw new Error(
-      'Ja existe outro par de chaves para este CPF/CNPJ no ambiente selecionado.'
+      'Já existe outro par de chaves para este CPF/CNPJ no ambiente selecionado.'
     );
   }
 
@@ -151,11 +155,11 @@ export async function updateKey(id, payload) {
 }
 
 export async function revokeKey(id) {
-  await delay(260);
+  await delay(240);
   const list = readStore(STORAGE_KEYS.chaves, initialChaves);
   const index = list.findIndex((item) => item.id === id);
   if (index === -1) {
-    throw new Error('Chave nao encontrada para revogacao.');
+    throw new Error('Chave não encontrada para revogação.');
   }
   const updated = { ...list[index], status: 'revogada' };
   const next = [...list];
@@ -165,11 +169,11 @@ export async function revokeKey(id) {
 }
 
 export async function deleteKey(id) {
-  await delay(260);
+  await delay(240);
   const list = readStore(STORAGE_KEYS.chaves, initialChaves);
   const exists = list.some((item) => item.id === id);
   if (!exists) {
-    throw new Error('Chave nao encontrada para exclusao.');
+    throw new Error('Chave não encontrada para exclusão.');
   }
   const next = list.filter((item) => item.id !== id);
   writeStore(STORAGE_KEYS.chaves, next);
@@ -177,9 +181,9 @@ export async function deleteKey(id) {
 }
 
 export async function fetchAuthHistory({ chaveId = null, simulateError = false } = {}) {
-  await delay(280);
+  await delay(260);
   if (simulateError) {
-    throw new Error('Erro ao carregar dados: falha simulada ao consultar o historico.');
+    throw new Error('Erro ao carregar dados: falha simulada ao consultar o histórico.');
   }
   const all = readStore(STORAGE_KEYS.auths, initialAutenticacoes);
   if (chaveId) {
@@ -189,11 +193,11 @@ export async function fetchAuthHistory({ chaveId = null, simulateError = false }
 }
 
 export async function authenticateWithKey({ chaveId, roleType }) {
-  await delay(380);
+  await delay(340);
   const keys = readStore(STORAGE_KEYS.chaves, initialChaves);
   const keyIndex = keys.findIndex((item) => item.id === chaveId);
   if (keyIndex === -1) {
-    throw new Error('Chave nao encontrada para autenticacao.');
+    throw new Error('Chave não encontrada para autenticação.');
   }
 
   const targetKey = keys[keyIndex];
@@ -212,7 +216,7 @@ export async function authenticateWithKey({ chaveId, roleType }) {
       resultado: 'falha',
       httpStatus: 422,
       codigoErro: 'PLAT-ER8008',
-      mensagem: 'Par de chaves revogado no Portal Unico.',
+      mensagem: 'Par de chaves revogado no Portal Único.',
       tokenPreview: null,
       dataHora: nowIso
     };
@@ -227,7 +231,7 @@ export async function authenticateWithKey({ chaveId, roleType }) {
       resultado: 'falha',
       httpStatus: 422,
       codigoErro: 'PUCX-ER0102',
-      mensagem: 'Perfil Role-Type nao autorizado para o documento informado.',
+      mensagem: 'Perfil Role-Type não autorizado para o documento informado.',
       tokenPreview: null,
       dataHora: nowIso
     };
@@ -263,15 +267,15 @@ export async function authenticateWithKey({ chaveId, roleType }) {
 }
 
 export async function clearAuthHistory() {
-  await delay(240);
+  await delay(220);
   writeStore(STORAGE_KEYS.auths, []);
   return [];
 }
 
 export async function resetDemoData() {
-  await delay(240);
-  const freshKeys = structuredClone(initialChaves);
-  const freshAuths = structuredClone(initialAutenticacoes);
+  await delay(220);
+  const freshKeys = copyList(initialChaves);
+  const freshAuths = copyList(initialAutenticacoes);
   writeStore(STORAGE_KEYS.chaves, freshKeys);
   writeStore(STORAGE_KEYS.auths, freshAuths);
   return { chaves: freshKeys, autenticacoes: freshAuths };

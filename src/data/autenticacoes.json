@@ -2,7 +2,7 @@
   {
     "id": "auth-108",
     "chaveId": "chave-01",
-    "descricaoChave": "Matriz Sao Paulo (Despacho Importacao)",
+    "descricaoChave": "Matriz São Paulo (Despacho Importação)",
     "fiscalId": "12345678",
     "ambiente": "producao",
     "roleType": "IMPEXP",
@@ -37,7 +37,7 @@
     "resultado": "falha",
     "httpStatus": 422,
     "codigoErro": "PLAT-ER2033",
-    "mensagem": "Reautenticacao bloqueada antes de 60 segundos.",
+    "mensagem": "Reautenticação bloqueada antes de 60 segundos.",
     "tokenPreview": null,
     "dataHora": "2026-12-15T11:21:00"
   },
@@ -58,7 +58,7 @@
   {
     "id": "auth-104",
     "chaveId": "chave-04",
-    "descricaoChave": "Operador Portuario Paranagua",
+    "descricaoChave": "Operador Portuário Paranaguá",
     "fiscalId": "87654321",
     "ambiente": "homologacao",
     "roleType": "OPERPORT",
@@ -79,21 +79,21 @@
     "resultado": "falha",
     "httpStatus": 422,
     "codigoErro": "PLAT-ER8008",
-    "mensagem": "Par de chaves revogado no Portal Unico.",
+    "mensagem": "Par de chaves revogado no Portal Único.",
     "tokenPreview": null,
     "dataHora": "2026-11-18T10:02:00"
   },
   {
     "id": "auth-102",
     "chaveId": "chave-01",
-    "descricaoChave": "Matriz Sao Paulo (Despacho Importacao)",
+    "descricaoChave": "Matriz São Paulo (Despacho Importação)",
     "fiscalId": "12345678",
     "ambiente": "producao",
     "roleType": "AJUDESPAC",
     "resultado": "falha",
     "httpStatus": 422,
     "codigoErro": "PUCX-ER0102",
-    "mensagem": "Perfil Role-Type nao autorizado para o CNPJ raiz.",
+    "mensagem": "Perfil Role-Type não autorizado para o CNPJ raiz.",
     "tokenPreview": null,
     "dataHora": "2026-11-14T15:30:00"
   },

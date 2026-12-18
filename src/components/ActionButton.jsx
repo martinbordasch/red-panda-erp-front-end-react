@@ -7,13 +7,19 @@ export function ActionButton({
   type = 'button',
   loading = false,
   disabled = false,
+  subtle = false,
   fullWidth = false,
   className = '',
   ...rest
 }) {
+  const variantClass =
+    variant === 'destructive' && subtle
+      ? 'action-button--destructive-subtle'
+      : `action-button--${variant}`;
+
   const classes = [
     'action-button',
-    `action-button--${variant}`,
+    variantClass,
     size === 'sm' ? 'action-button--sm' : '',
     fullWidth ? 'action-button--full' : '',
     className

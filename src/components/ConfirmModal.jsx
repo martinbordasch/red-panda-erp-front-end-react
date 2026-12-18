@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ActionButton } from './ActionButton';
 import { CloseIcon } from './Icons';
 import './ConfirmModal.css';
@@ -14,32 +14,23 @@ export function ConfirmModal({
   onConfirm,
   onCancel
 }) {
-  const titleId = useId();
-  const descId = useId();
   const cancelBtnRef = useRef(null);
-  const previousFocusRef = useRef(null);
 
   useEffect(() => {
     if (!open) {
       return undefined;
     }
 
-    previousFocusRef.current = document.activeElement;
     cancelBtnRef.current?.focus();
 
-    const handleKeyDown = (event) => {
+    function handleKeyDown(event) {
       if (event.key === 'Escape' && !loading) {
         onCancel();
       }
-    };
+    }
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      if (previousFocusRef.current instanceof HTMLElement) {
-        previousFocusRef.current.focus();
-      }
-    };
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, [open, loading, onCancel]);
 
   if (!open) {
@@ -59,11 +50,11 @@ export function ConfirmModal({
         className="confirm-modal"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descId}
+        aria-labelledby="confirm-modal-title"
+        aria-describedby="confirm-modal-description"
       >
         <div className="confirm-modal__header">
-          <h2 id={titleId} className="confirm-modal__title">
+          <h2 id="confirm-modal-title" className="confirm-modal__title">
             {title}
           </h2>
           <ActionButton
@@ -77,7 +68,7 @@ export function ConfirmModal({
           </ActionButton>
         </div>
 
-        <p id={descId} className="confirm-modal__description">
+        <p id="confirm-modal-description" className="confirm-modal__description">
           {description}
         </p>
 

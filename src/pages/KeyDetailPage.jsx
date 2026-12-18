@@ -1,18 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ActionButton } from '../components/ActionButton';
 import { AuthHistoryRow } from '../components/AuthHistoryRow';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { CustomSelect } from '../components/CustomSelect';
 import { FeedbackBanner } from '../components/FeedbackBanner';
-import {
-  CopyIcon,
-  EditIcon,
-  InfoIcon,
-  KeyIcon,
-  ShieldIcon,
-  TrashIcon
-} from '../components/Icons';
+import { CopyIcon, InfoIcon, KeyIcon, ShieldIcon } from '../components/Icons';
 import { LoadingState } from '../components/LoadingState';
 import { StatusBadge } from '../components/StatusBadge';
 import { Tooltip } from '../components/Tooltip';
@@ -44,7 +37,7 @@ export function KeyDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const dominios = useMemo(() => getDominios(), []);
+  const dominios = getDominios();
 
   const [item, setItem] = useState(null);
   const [history, setHistory] = useState([]);
@@ -67,7 +60,7 @@ export function KeyDetailPage() {
     }
   }, [location.state, location.pathname, navigate]);
 
-  const loadDetail = useCallback(async () => {
+  async function loadDetail() {
     setLoading(true);
     setLoadError('');
     try {
@@ -85,13 +78,13 @@ export function KeyDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }
 
   useEffect(() => {
     loadDetail();
-  }, [loadDetail]);
+  }, [id]);
 
-  const handleAuthenticate = async (event) => {
+  async function handleAuthenticate(event) {
     event.preventDefault();
     if (!item) return;
     setAuthenticating(true);
@@ -109,7 +102,7 @@ export function KeyDetailPage() {
         setItem((prev) => (prev ? { ...prev, ultimoUso: result.dataHora } : prev));
         setBanner({
           variant: 'success',
-          message: `Autenticacao simulada concluida (HTTP 200) para o perfil ${selectedRole}.`
+          message: `Autenticação simulada concluída (HTTP 200) para o perfil ${selectedRole}.`
         });
       } else {
         setBanner({
@@ -121,14 +114,14 @@ export function KeyDetailPage() {
     } catch (err) {
       setBanner({
         variant: 'error',
-        message: err.message || 'Erro ao executar simulacao de autenticacao.'
+        message: err.message || 'Erro ao executar simulação de autenticação.'
       });
     } finally {
       setAuthenticating(false);
     }
-  };
+  }
 
-  const handleCopyToken = async () => {
+  async function handleCopyToken() {
     if (!tokenResult?.fullToken) return;
     try {
       await navigator.clipboard.writeText(tokenResult.fullToken);
@@ -136,9 +129,9 @@ export function KeyDetailPage() {
     } catch {
       setCopied(false);
     }
-  };
+  }
 
-  const handleConfirmModal = async () => {
+  async function handleConfirmModal() {
     if (!item || !modalMode) return;
     setMutating(true);
     try {
@@ -147,7 +140,7 @@ export function KeyDetailPage() {
         setItem(updated);
         setBanner({
           variant: 'warning',
-          message: 'Par de chaves revogado localmente. Novas autenticacoes retornarao PLAT-ER8008.'
+          message: 'Par de chaves revogado localmente. Novas autenticações retornarão PLAT-ER8008.'
         });
         setModalMode(null);
       } else if (modalMode === 'delete') {
@@ -156,7 +149,7 @@ export function KeyDetailPage() {
           state: {
             feedback: {
               variant: 'success',
-              message: `Par de chaves "${item.descricao}" excluido com sucesso.`
+              message: `Par de chaves "${item.descricao}" excluído com sucesso.`
             }
           }
         });
@@ -164,12 +157,12 @@ export function KeyDetailPage() {
     } catch (err) {
       setBanner({
         variant: 'error',
-        message: err.message || 'Nao foi possivel concluir a operacao.'
+        message: err.message || 'Não foi possível concluir a operação.'
       });
     } finally {
       setMutating(false);
     }
-  };
+  }
 
   if (loading) {
     return <LoadingState label="Carregando detalhes da chave..." />;
@@ -191,7 +184,7 @@ export function KeyDetailPage() {
     return (
       <FeedbackBanner
         variant="error"
-        title="Chave nao encontrada"
+        title="Chave não encontrada"
         message={`Nenhum par de chaves encontrado para o identificador "${id}".`}
         actionLabel="Voltar ao painel"
         onAction={() => navigate('/')}
@@ -225,12 +218,12 @@ export function KeyDetailPage() {
             variant="secondary"
             onClick={() => navigate(`/chaves/${item.id}/editar`)}
           >
-            <EditIcon size="sm" />
-            <span>Editar</span>
+            Editar
           </ActionButton>
           {item.status !== 'revogada' && (
             <ActionButton
               variant="destructive"
+              subtle
               onClick={() => setModalMode('revoke')}
             >
               Revogar chave
@@ -238,10 +231,10 @@ export function KeyDetailPage() {
           )}
           <ActionButton
             variant="destructive"
+            subtle
             onClick={() => setModalMode('delete')}
           >
-            <TrashIcon size="sm" />
-            <span>Excluir</span>
+            Excluir
           </ActionButton>
         </div>
       </header>
@@ -284,8 +277,12 @@ export function KeyDetailPage() {
               <dd>
                 <span className="detail-secret-row">
                   <span className="mono">{item.clientSecretMask}</span>
-                  <Tooltip text="Por seguranca, o Client-Secret completo nunca e retornado nas consultas.">
-                    <span className="detail-secret-hint" tabIndex={0} aria-label="Informacao sobre mascaramento">
+                  <Tooltip text="Por segurança, o Client-Secret completo nunca é retornado nas consultas.">
+                    <span
+                      className="detail-secret-hint"
+                      tabIndex={0}
+                      aria-label="Informação sobre mascaramento"
+                    >
                       <InfoIcon size="sm" />
                     </span>
                   </Tooltip>
@@ -293,7 +290,7 @@ export function KeyDetailPage() {
               </dd>
             </div>
             <div className="detail-list__item">
-              <dt>Perfil Role-Type padrao</dt>
+              <dt>Perfil Role-Type padrão</dt>
               <dd className="mono">{item.roleTypePadrao}</dd>
             </div>
             <div className="detail-list__item">
@@ -301,24 +298,24 @@ export function KeyDetailPage() {
               <dd className="mono">{endpointUrl}</dd>
             </div>
             <div className="detail-list__item">
-              <dt>Data de emissao</dt>
+              <dt>Data de emissão</dt>
               <dd>{formatShortDate(item.criadaEm)}</dd>
             </div>
             <div className="detail-list__item">
-              <dt>Expiracao</dt>
+              <dt>Expiração</dt>
               <dd>{formatShortDate(item.expiraEm)}</dd>
             </div>
             <div className="detail-list__item">
-              <dt>Ultima autenticacao</dt>
+              <dt>Última autenticação</dt>
               <dd>{formatDateTime(item.ultimoUso)}</dd>
             </div>
           </dl>
         </section>
 
-        <section className="detail-card" aria-label="Simulador de autenticacao">
+        <section className="detail-card" aria-label="Simulador de autenticação">
           <h2 className="detail-card__title">
             <ShieldIcon />
-            <span>Simulador de autenticacao</span>
+            <span>Simulador de autenticação</span>
           </h2>
 
           <form className="detail-auth-form" onSubmit={handleAuthenticate}>
@@ -335,7 +332,7 @@ export function KeyDetailPage() {
               loading={authenticating}
               fullWidth
             >
-              Testar autenticacao no Portal Unico
+              Testar autenticação no Portal Único
             </ActionButton>
           </form>
 
@@ -346,7 +343,7 @@ export function KeyDetailPage() {
               </p>
               <p className="detail-token-box__value">{tokenResult.fullToken}</p>
               <div>
-                <Tooltip text="Copiar token simulado para a area de transferencia">
+                <Tooltip text="Copiar token simulado para a área de transferência">
                   <ActionButton variant="secondary" size="sm" onClick={handleCopyToken}>
                     <CopyIcon size="sm" />
                     <span>{copied ? 'Token copiado' : 'Copiar token'}</span>
@@ -358,14 +355,18 @@ export function KeyDetailPage() {
         </section>
       </div>
 
-      <section className="detail-history" aria-label="Historico desta chave">
-        <h2 className="detail-history__title">Historico recente desta chave</h2>
+      <section className="detail-history" aria-label="Histórico desta chave">
+        <h2 className="detail-history__title">Histórico recente desta chave</h2>
         {history.length === 0 ? (
           <p className="detail-history__empty">
-            Nenhuma tentativa de autenticacao registrada para esta chave.
+            Nenhuma tentativa de autenticação registrada para esta chave.
           </p>
         ) : (
-          history.map((entry) => <AuthHistoryRow key={entry.id} entry={entry} />)
+          <div className="detail-history__list">
+            {history.map((entry) => (
+              <AuthHistoryRow key={entry.id} entry={entry} />
+            ))}
+          </div>
         )}
       </section>
 
@@ -374,7 +375,7 @@ export function KeyDetailPage() {
         title={modalMode === 'revoke' ? 'Revogar par de chaves' : 'Excluir par de chaves'}
         description={
           modalMode === 'revoke'
-            ? `Deseja revogar "${item.descricao}"? A chave permanecera no historico como revogada.`
+            ? `Deseja revogar "${item.descricao}"? A chave permanecerá no histórico como revogada.`
             : `Deseja excluir "${item.descricao}" permanentemente do armazenamento local?`
         }
         confirmLabel={modalMode === 'revoke' ? 'Revogar chave' : 'Excluir chave'}

@@ -11,7 +11,7 @@ export function App() {
     <BrowserRouter>
       <div className="app-shell">
         <a href="#main-content" className="skip-link">
-          Ir para o conteudo principal
+          Ir para o conteúdo principal
         </a>
 
         <AppHeader />
@@ -29,7 +29,7 @@ export function App() {
 
         <footer className="app-footer">
           <div className="app-footer-inner">
-            <span>Red Panda ERP: Portal Unico SISCOMEX</span>
+            <span>Red Panda ERP: Portal Único SISCOMEX</span>
             <span>Dados simulados via arquivos JSON locais</span>
           </div>
         </footer>

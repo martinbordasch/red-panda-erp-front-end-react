@@ -1,61 +1,37 @@
-import { cloneElement, isValidElement, useId, useState } from 'react';
+import { useState } from 'react';
 import './Tooltip.css';
 
-export function Tooltip({ text, position = 'top', children }) {
+export function Tooltip({ text, position = 'top', align = 'center', children }) {
   const [visible, setVisible] = useState(false);
-  const tooltipId = useId();
 
-  if (!text || !isValidElement(children)) {
+  if (!text) {
     return children;
   }
 
-  const handleKeyDown = (event) => {
-    if (event.key === 'Escape') {
-      setVisible(false);
-    }
-    if (typeof children.props.onKeyDown === 'function') {
-      children.props.onKeyDown(event);
-    }
-  };
-
-  const trigger = cloneElement(children, {
-    'aria-describedby': visible ? tooltipId : children.props['aria-describedby'],
-    onMouseEnter: (e) => {
-      setVisible(true);
-      if (typeof children.props.onMouseEnter === 'function') {
-        children.props.onMouseEnter(e);
-      }
-    },
-    onMouseLeave: (e) => {
-      setVisible(false);
-      if (typeof children.props.onMouseLeave === 'function') {
-        children.props.onMouseLeave(e);
-      }
-    },
-    onFocus: (e) => {
-      setVisible(true);
-      if (typeof children.props.onFocus === 'function') {
-        children.props.onFocus(e);
-      }
-    },
-    onBlur: (e) => {
-      setVisible(false);
-      if (typeof children.props.onBlur === 'function') {
-        children.props.onBlur(e);
-      }
-    },
-    onKeyDown: handleKeyDown
-  });
+  const classes = [
+    'tooltip-bubble',
+    position === 'bottom' ? 'tooltip-bubble--bottom' : '',
+    align === 'right' ? 'tooltip-bubble--right' : ''
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <span className="tooltip-wrapper">
-      {trigger}
+    <span
+      className="tooltip-wrapper"
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+      onFocus={() => setVisible(true)}
+      onBlur={() => setVisible(false)}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          setVisible(false);
+        }
+      }}
+    >
+      {children}
       {visible && (
-        <span
-          id={tooltipId}
-          role="tooltip"
-          className={`tooltip-bubble ${position === 'bottom' ? 'tooltip-bubble--bottom' : ''}`.trim()}
-        >
+        <span role="tooltip" className={classes}>
           {text}
         </span>
       )}

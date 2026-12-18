@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ActionButton } from '../components/ActionButton';
 import { CustomSelect } from '../components/CustomSelect';
@@ -19,12 +19,7 @@ export function KeyFormPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const isEdit = Boolean(id);
-  const dominios = useMemo(() => getDominios(), []);
-
-  const descId = useId();
-  const fiscalIdField = useId();
-  const clientIdField = useId();
-  const clientSecretField = useId();
+  const dominios = getDominios();
 
   const [loadingInitial, setLoadingInitial] = useState(isEdit);
   const [submitting, setSubmitting] = useState(false);
@@ -55,7 +50,7 @@ export function KeyFormPage() {
       .then((found) => {
         if (!active) return;
         if (!found) {
-          setSubmitError(`Chave "${id}" nao encontrada para edicao.`);
+          setSubmitError(`Chave "${id}" não encontrada para edição.`);
           return;
         }
         setForm({
@@ -84,7 +79,7 @@ export function KeyFormPage() {
     };
   }, [id, isEdit, location.pathname]);
 
-  const updateField = (field, value) => {
+  function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
@@ -92,29 +87,29 @@ export function KeyFormPage() {
     if (submitError) {
       setSubmitError('');
     }
-  };
+  }
 
-  const validate = () => {
+  function validate() {
     const next = {};
     if (form.descricao.trim().length < 4) {
-      next.descricao = 'Informe uma identificacao com pelo menos 4 caracteres.';
+      next.descricao = 'Informe uma identificação com pelo menos 4 caracteres.';
     }
 
     const digits = form.fiscalId.replace(/\D/g, '');
     if (digits.length !== 8 && digits.length !== 11) {
-      next.fiscalId = 'Informe 8 digitos (CNPJ raiz) ou 11 digitos (CPF).';
+      next.fiscalId = 'Informe 8 dígitos (CNPJ raiz) ou 11 dígitos (CPF).';
     }
 
     if (!form.ambiente) {
-      next.ambiente = 'Selecione o ambiente do Portal Unico.';
+      next.ambiente = 'Selecione o ambiente do Portal Único.';
     }
 
     if (!form.roleTypePadrao) {
-      next.roleTypePadrao = 'Selecione o perfil Role-Type padrao.';
+      next.roleTypePadrao = 'Selecione o perfil Role-Type padrão.';
     }
 
     if (form.clientId.trim().length < 6) {
-      next.clientId = 'Informe o Client-Id gerado no Portal Unico (minimo 6 caracteres).';
+      next.clientId = 'Informe o Client-Id gerado no Portal Único (mínimo 6 caracteres).';
     }
 
     if (!isEdit && form.clientSecret.trim().length < 8) {
@@ -125,9 +120,9 @@ export function KeyFormPage() {
 
     setErrors(next);
     return Object.keys(next).length === 0;
-  };
+  }
 
-  const handleSubmit = async (event) => {
+  async function handleSubmit(event) {
     event.preventDefault();
     if (!validate()) {
       return;
@@ -152,20 +147,20 @@ export function KeyFormPage() {
           state: {
             feedback: {
               variant: 'success',
-              message: `Par de chaves "${form.descricao.trim()}" cadastrado no ambiente ${form.ambiente}.`
+              message: `Par de chaves "${form.descricao.trim()}" cadastrado com sucesso.`
             }
           }
         });
       }
     } catch (err) {
-      setSubmitError(err.message || 'Nao foi possivel salvar os dados.');
+      setSubmitError(err.message || 'Não foi possível salvar os dados.');
     } finally {
       setSubmitting(false);
     }
-  };
+  }
 
   if (loadingInitial) {
-    return <LoadingState label="Carregando dados para edicao..." />;
+    return <LoadingState label="Carregando dados para edição..." />;
   }
 
   return (
@@ -177,7 +172,7 @@ export function KeyFormPage() {
         <p className="form-page__subtitle">
           {isEdit
             ? 'Atualize os dados operacionais ou rotacione o Client-Secret armazenado localmente.'
-            : 'Registre as credenciais geradas via certificado digital no Portal Unico SISCOMEX.'}
+            : 'Registre as credenciais geradas via certificado digital no Portal Único SISCOMEX.'}
         </p>
       </header>
 
@@ -194,11 +189,11 @@ export function KeyFormPage() {
 
       <form className="form-page__card" onSubmit={handleSubmit} noValidate>
         <div className="form-field">
-          <label htmlFor={descId} className="form-field__label">
-            Identificacao da unidade ou despachante
+          <label htmlFor="campo-descricao" className="form-field__label">
+            Identificação da unidade ou despachante
           </label>
           <input
-            id={descId}
+            id="campo-descricao"
             type="text"
             className="form-field__input"
             value={form.descricao}
@@ -214,11 +209,11 @@ export function KeyFormPage() {
 
         <div className="form-page__row">
           <div className="form-field">
-            <label htmlFor={fiscalIdField} className="form-field__label">
+            <label htmlFor="campo-fiscal" className="form-field__label">
               CNPJ raiz ou CPF
             </label>
             <input
-              id={fiscalIdField}
+              id="campo-fiscal"
               type="text"
               inputMode="numeric"
               className="form-field__input mono"
@@ -228,7 +223,7 @@ export function KeyFormPage() {
               aria-invalid={errors.fiscalId ? 'true' : undefined}
             />
             <p className="form-field__hint">
-              Informe 8 digitos para CNPJ raiz ou 11 digitos para CPF.
+              Informe 8 dígitos para CNPJ raiz ou 11 dígitos para CPF.
             </p>
             {errors.fiscalId && (
               <p className="form-field__error" role="alert">
@@ -248,7 +243,7 @@ export function KeyFormPage() {
 
         <div className="form-page__row">
           <CustomSelect
-            label="Perfil Role-Type padrao"
+            label="Perfil Role-Type padrão"
             options={dominios.roleTypes}
             value={form.roleTypePadrao}
             onChange={(val) => updateField('roleTypePadrao', val)}
@@ -266,11 +261,11 @@ export function KeyFormPage() {
 
         <div className="form-page__row">
           <div className="form-field">
-            <label htmlFor={clientIdField} className="form-field__label">
+            <label htmlFor="campo-client-id" className="form-field__label">
               Client-Id
             </label>
             <input
-              id={clientIdField}
+              id="campo-client-id"
               type="text"
               className="form-field__input mono"
               value={form.clientId}
@@ -287,18 +282,18 @@ export function KeyFormPage() {
 
           <div className="form-field">
             <div className="form-field__label-row">
-              <label htmlFor={clientSecretField} className="form-field__label">
+              <label htmlFor="campo-client-secret" className="form-field__label">
                 {isEdit ? 'Novo Client-Secret (opcional)' : 'Client-Secret'}
               </label>
-              <Tooltip text="O segredo e mascarado apos o salvamento e nunca e exposto nas listagens.">
-                <span tabIndex={0} aria-label="Politica de mascaramento do Client-Secret">
+              <Tooltip align="right" text="O segredo é mascarado após o salvamento e nunca é exposto nas listagens.">
+                <span tabIndex={0} aria-label="Política de mascaramento do Client-Secret">
                   <InfoIcon size="sm" />
                 </span>
               </Tooltip>
             </div>
             <div className="form-field__input-wrap">
               <input
-                id={clientSecretField}
+                id="campo-client-secret"
                 type={showSecret ? 'text' : 'password'}
                 className="form-field__input form-field__input--with-toggle mono"
                 value={form.clientSecret}
@@ -331,7 +326,7 @@ export function KeyFormPage() {
             Cancelar
           </ActionButton>
           <ActionButton type="submit" variant="primary" loading={submitting}>
-            {isEdit ? 'Salvar alteracoes' : 'Salvar par de chaves'}
+            {isEdit ? 'Salvar alterações' : 'Salvar par de chaves'}
           </ActionButton>
         </div>
       </form>

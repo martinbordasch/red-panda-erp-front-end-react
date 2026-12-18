@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ActionButton } from '../components/ActionButton';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { CustomSelect } from '../components/CustomSelect';
 import { FeedbackBanner } from '../components/FeedbackBanner';
-import { PlusIcon, RefreshIcon, WarningIcon } from '../components/Icons';
 import { KeyCard } from '../components/KeyCard';
 import { LoadingState } from '../components/LoadingState';
 import { SearchBar } from '../components/SearchBar';
@@ -27,12 +26,12 @@ const STATUS_OPTIONS = [
 export function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const dominios = useMemo(() => getDominios(), []);
+  const dominios = getDominios();
 
-  const ambienteOptions = useMemo(
-    () => [{ value: 'todos', label: 'Todos os ambientes' }, ...dominios.ambientes],
-    [dominios.ambientes]
-  );
+  const ambienteOptions = [
+    { value: 'todos', label: 'Todos os ambientes' },
+    ...dominios.ambientes
+  ];
 
   const [keys, setKeys] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +53,7 @@ export function HomePage() {
     }
   }, [location.state, location.pathname, navigate]);
 
-  const loadKeys = useCallback(async (forceError = simulateError) => {
+  async function loadKeys(forceError) {
     setLoading(true);
     setLoadError('');
     try {
@@ -65,43 +64,34 @@ export function HomePage() {
     } finally {
       setLoading(false);
     }
-  }, [simulateError]);
+  }
 
   useEffect(() => {
     loadKeys(simulateError);
-  }, [loadKeys, simulateError]);
+  }, [simulateError]);
 
-  const filteredKeys = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    return keys.filter((item) => {
-      const matchesQuery =
-        !query ||
-        item.descricao.toLowerCase().includes(query) ||
-        item.fiscalId.includes(query.replace(/\D/g, '') || query) ||
-        item.clientId.toLowerCase().includes(query);
+  const query = searchTerm.trim().toLowerCase();
+  const filteredKeys = keys.filter((item) => {
+    const queryDigits = query.replace(/\D/g, '');
+    const matchesQuery =
+      !query ||
+      item.descricao.toLowerCase().includes(query) ||
+      (queryDigits && item.fiscalId.includes(queryDigits)) ||
+      item.clientId.toLowerCase().includes(query);
 
-      const matchesAmbiente =
-        ambienteFilter === 'todos' || item.ambiente === ambienteFilter;
-      const matchesStatus =
-        statusFilter === 'todos' || item.status === statusFilter;
+    const matchesAmbiente =
+      ambienteFilter === 'todos' || item.ambiente === ambienteFilter;
+    const matchesStatus =
+      statusFilter === 'todos' || item.status === statusFilter;
 
-      return matchesQuery && matchesAmbiente && matchesStatus;
-    });
-  }, [keys, searchTerm, ambienteFilter, statusFilter]);
+    return matchesQuery && matchesAmbiente && matchesStatus;
+  });
 
-  const summary = useMemo(() => {
-    return keys.reduce(
-      (acc, item) => {
-        if (item.status === 'ativa') acc.ativas += 1;
-        if (item.status === 'expirando') acc.expirando += 1;
-        if (item.status === 'revogada') acc.revogadas += 1;
-        return acc;
-      },
-      { ativas: 0, expirando: 0, revogadas: 0 }
-    );
-  }, [keys]);
+  const activeCount = keys.filter((item) => item.status === 'ativa').length;
+  const expiringCount = keys.filter((item) => item.status === 'expirando').length;
+  const revokedCount = keys.filter((item) => item.status === 'revogada').length;
 
-  const handleConfirmDelete = async () => {
+  async function handleConfirmDelete() {
     if (!keyToDelete) {
       return;
     }
@@ -111,26 +101,26 @@ export function HomePage() {
       setKeys((prev) => prev.filter((item) => item.id !== keyToDelete.id));
       setBanner({
         variant: 'success',
-        message: `Par de chaves "${keyToDelete.descricao}" excluido com sucesso.`
+        message: `Par de chaves "${keyToDelete.descricao}" excluído com sucesso.`
       });
       setKeyToDelete(null);
     } catch (err) {
       setBanner({
         variant: 'error',
-        message: err.message || 'Nao foi possivel excluir o par de chaves.'
+        message: err.message || 'Não foi possível excluir o par de chaves.'
       });
     } finally {
       setDeleting(false);
     }
-  };
+  }
 
-  const handleClearFilters = () => {
+  function handleClearFilters() {
     setSearchTerm('');
     setAmbienteFilter('todos');
     setStatusFilter('todos');
-  };
+  }
 
-  const handleResetDemo = async () => {
+  async function handleResetDemo() {
     setLoading(true);
     setSimulateError(false);
     setLoadError('');
@@ -145,7 +135,7 @@ export function HomePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
   const hasActiveFilters =
     Boolean(searchTerm.trim()) || ambienteFilter !== 'todos' || statusFilter !== 'todos';
@@ -156,24 +146,23 @@ export function HomePage() {
         <div className="home-hero__main">
           <h1 className="home-hero__title">Chaves de acesso</h1>
           <p className="home-hero__subtitle">
-            Gerencie pares Client-Id e Client-Secret para autenticacao de sistemas terceiros na API publica do Portal Unico SISCOMEX.
+            Gerencie pares Client-Id e Client-Secret para autenticação de sistemas terceiros na API pública do Portal Único SISCOMEX.
           </p>
           <ActionButton
             variant="primary"
             onClick={() => navigate('/chaves/nova')}
           >
-            <PlusIcon size="sm" />
-            <span>Cadastrar chave</span>
+            Cadastrar chave
           </ActionButton>
         </div>
 
         <aside className="home-hero__summary" aria-label="Resumo operacional">
-          <p className="home-hero__metric-label">Chaves ativas em operacao</p>
-          <p className="home-hero__metric-value">{summary.ativas}</p>
+          <p className="home-hero__metric-label">Chaves ativas em operação</p>
+          <p className="home-hero__metric-value">{activeCount}</p>
           <p className="home-hero__breakdown">
-            <span>{summary.expirando} expirando em breve</span>
+            <span>{expiringCount} expirando em breve</span>
             <span>
-              {summary.revogadas === 1 ? '1 revogada' : `${summary.revogadas} revogadas`}
+              {revokedCount === 1 ? '1 revogada' : `${revokedCount} revogadas`}
             </span>
             <span>
               {keys.length === 1 ? '1 cadastrada' : `${keys.length} cadastradas`}
@@ -193,6 +182,7 @@ export function HomePage() {
 
         <section className="home-toolbar" aria-label="Busca e filtros">
           <SearchBar
+            id="busca-chaves"
             value={searchTerm}
             onChange={setSearchTerm}
             onClear={() => setSearchTerm('')}
@@ -219,14 +209,13 @@ export function HomePage() {
                 ? '1 chave exibida'
                 : `${filteredKeys.length} chaves exibidas`}
             </p>
-            <Tooltip text="Alternar simulacao de erro de rede na leitura do JSON">
+            <Tooltip align="right" text="Alternar simulação de erro de rede na leitura do JSON">
               <ActionButton
                 variant="secondary"
                 size="sm"
                 onClick={() => setSimulateError((prev) => !prev)}
               >
-                <WarningIcon size="sm" />
-                <span>{simulateError ? 'Desativar falha simulada' : 'Simular erro de leitura'}</span>
+                {simulateError ? 'Desativar falha simulada' : 'Simular erro de leitura'}
               </ActionButton>
             </Tooltip>
           </div>
@@ -253,7 +242,7 @@ export function HomePage() {
             <p className="home-empty__text">
               {hasActiveFilters
                 ? 'Nenhuma chave corresponde aos termos ou filtros selecionados.'
-                : 'Nao ha pares de chaves cadastrados no armazenamento local.'}
+                : 'Não há pares de chaves cadastrados no armazenamento local.'}
             </p>
             <div className="home-empty__actions">
               {hasActiveFilters && (
@@ -263,8 +252,7 @@ export function HomePage() {
               )}
               {!hasActiveFilters && (
                 <ActionButton variant="secondary" onClick={handleResetDemo}>
-                  <RefreshIcon size="sm" />
-                  <span>Restaurar dados iniciais</span>
+                  Restaurar dados iniciais
                 </ActionButton>
               )}
               <ActionButton variant="primary" onClick={() => navigate('/chaves/nova')}>
@@ -275,7 +263,7 @@ export function HomePage() {
         )}
 
         {!loading && !loadError && filteredKeys.length > 0 && (
-          <section className="home-grid" aria-label="Lista de chaves de acesso">
+          <section className="home-list" aria-label="Lista de chaves de acesso">
             {filteredKeys.map((item) => (
               <KeyCard
                 key={item.id}
@@ -293,7 +281,7 @@ export function HomePage() {
         title="Excluir par de chaves"
         description={
           keyToDelete
-            ? `Tem certeza que deseja excluir "${keyToDelete.descricao}"? Esta acao remove o registro do armazenamento local.`
+            ? `Tem certeza que deseja excluir "${keyToDelete.descricao}"? Esta ação remove o registro do armazenamento local.`
             : ''
         }
         confirmLabel="Excluir chave"

@@ -26,7 +26,7 @@ export function PandaMark({ className = '' }) {
       fill="none"
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="6" fill="currentColor" />
+      <rect width="32" height="32" rx="4" fill="currentColor" />
       <path
         d="M9.5 23V9H16.8C19.9 9 21.8 10.7 21.8 13.4C21.8 15.5 20.6 17 18.6 17.5L22.3 23H18.7L15.4 18H12.9V23H9.5ZM12.9 15.4H16.6C18 15.4 18.8 14.7 18.8 13.5C18.8 12.3 18 11.6 16.6 11.6H12.9V15.4Z"
         fill="var(--color-ink-inverse)"
@@ -118,36 +118,6 @@ export function ShieldIcon(props) {
   );
 }
 
-export function TrashIcon(props) {
-  return (
-    <SvgIcon {...props}>
-      <path d="M3 6h18" />
-      <path d="M8 6V4h8v2" />
-      <path d="M19 6l-1 14H6L5 6" />
-      <path d="M10 11v6" />
-      <path d="M14 11v6" />
-    </SvgIcon>
-  );
-}
-
-export function EditIcon(props) {
-  return (
-    <SvgIcon {...props}>
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-    </SvgIcon>
-  );
-}
-
-export function RefreshIcon(props) {
-  return (
-    <SvgIcon {...props}>
-      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
-      <path d="M21 3v6h-6" />
-    </SvgIcon>
-  );
-}
-
 export function MenuIcon(props) {
   return (
     <SvgIcon {...props}>
@@ -182,15 +152,6 @@ export function CopyIcon(props) {
     <SvgIcon {...props}>
       <rect x="9" y="9" width="11" height="11" rx="2" />
       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-    </SvgIcon>
-  );
-}
-
-export function PlusIcon(props) {
-  return (
-    <SvgIcon {...props}>
-      <path d="M12 5v14" />
-      <path d="M5 12h14" />
     </SvgIcon>
   );
 }

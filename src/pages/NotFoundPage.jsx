@@ -10,10 +10,10 @@ export function NotFoundPage() {
     <section className="not-found" aria-labelledby="not-found-title">
       <p className="not-found__code">404</p>
       <h1 id="not-found-title" className="not-found__title">
-        Pagina nao encontrada
+        Página não encontrada
       </h1>
       <p className="not-found__text">
-        A rota solicitada nao existe nesta aplicacao:
+        A rota solicitada não existe nesta aplicação:
       </p>
       <code className="not-found__path">{location.pathname}</code>
 
@@ -22,7 +22,7 @@ export function NotFoundPage() {
           Voltar ao painel
         </ActionButton>
         <ActionButton variant="secondary" onClick={() => navigate(-1)}>
-          Pagina anterior
+          Página anterior
         </ActionButton>
       </div>
     </section>

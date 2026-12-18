@@ -1,7 +1,7 @@
 [
   {
     "id": "chave-01",
-    "descricao": "Matriz Sao Paulo (Despacho Importacao)",
+    "descricao": "Matriz São Paulo (Despacho Importação)",
     "fiscalId": "12345678",
     "tipoDocumento": "CNPJ",
     "ambiente": "producao",
@@ -43,7 +43,7 @@
   },
   {
     "id": "chave-04",
-    "descricao": "Operador Portuario Paranagua",
+    "descricao": "Operador Portuário Paranaguá",
     "fiscalId": "87654321",
     "tipoDocumento": "CNPJ",
     "ambiente": "homologacao",
@@ -71,7 +71,7 @@
   },
   {
     "id": "chave-06",
-    "descricao": "Transportador Rodoviario Mercosul",
+    "descricao": "Transportador Rodoviário Mercosul",
     "fiscalId": "99887766",
     "tipoDocumento": "CNPJ",
     "ambiente": "producao",

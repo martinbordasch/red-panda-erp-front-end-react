@@ -1,13 +1,5 @@
 import dominios from '../data/dominios.json';
 
-const AMBIENTE_LABELS = Object.fromEntries(
-  dominios.ambientes.map((item) => [item.value, item.label])
-);
-
-const AMBIENTE_URLS = Object.fromEntries(
-  dominios.ambientes.map((item) => [item.value, item.baseUrl])
-);
-
 const STATUS_LABELS = {
   ativa: 'Ativa',
   expirando: 'Expirando',
@@ -29,15 +21,12 @@ export function formatShortDate(isoDate) {
   if (!isoDate) {
     return 'Nunca';
   }
-  const parsed = new Date(isoDate.length === 10 ? `${isoDate}T12:00:00` : isoDate);
+  const text = isoDate.length === 10 ? `${isoDate}T12:00:00` : isoDate;
+  const parsed = new Date(text);
   if (Number.isNaN(parsed.getTime())) {
     return isoDate;
   }
-  return new Intl.DateTimeFormat('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  }).format(parsed);
+  return parsed.toLocaleDateString('pt-BR');
 }
 
 export function formatDateTime(isoDateTime) {
@@ -48,21 +37,23 @@ export function formatDateTime(isoDateTime) {
   if (Number.isNaN(parsed.getTime())) {
     return isoDateTime;
   }
-  return new Intl.DateTimeFormat('pt-BR', {
+  return parsed.toLocaleString('pt-BR', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit'
-  }).format(parsed);
+  });
 }
 
 export function getAmbienteLabel(ambiente) {
-  return AMBIENTE_LABELS[ambiente] || ambiente;
+  const found = dominios.ambientes.find((item) => item.value === ambiente);
+  return found ? found.label : ambiente;
 }
 
 export function getAmbienteBaseUrl(ambiente) {
-  return AMBIENTE_URLS[ambiente] || '';
+  const found = dominios.ambientes.find((item) => item.value === ambiente);
+  return found ? found.baseUrl : '';
 }
 
 export function getStatusLabel(status) {
@@ -73,5 +64,5 @@ export function getErrorDescription(codigoErro) {
   if (!codigoErro) {
     return '';
   }
-  return dominios.codigosErro[codigoErro] || 'Erro retornado pelo Portal Unico SISCOMEX.';
+  return dominios.codigosErro[codigoErro] || 'Erro retornado pelo Portal Único SISCOMEX.';
 }

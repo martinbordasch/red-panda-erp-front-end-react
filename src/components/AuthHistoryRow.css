@@ -3,9 +3,17 @@
   grid-template-columns: 1fr;
   gap: var(--space-3);
   padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: var(--border-width) solid var(--color-border-default);
+  border-bottom: var(--border-width) solid var(--color-border-default);
   background-color: var(--color-bg-surface);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.auth-row:last-child {
+  border-bottom: var(--space-0);
+}
+
+.auth-row:hover {
+  background-color: var(--color-bg-canvas);
 }
 
 .auth-row__main {
@@ -40,6 +48,7 @@
   gap: var(--space-3);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .auth-row__side {
@@ -69,6 +78,7 @@
   .auth-row {
     grid-template-columns: 1fr auto;
     align-items: center;
+    padding: var(--space-4) var(--space-5);
   }
 
   .auth-row__side {

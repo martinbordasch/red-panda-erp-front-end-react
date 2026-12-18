@@ -3,8 +3,8 @@ import initialAutenticacoes from '../data/autenticacoes.json';
 import dominios from '../data/dominios.json';
 
 const STORAGE_KEYS = {
-  chaves: 'redpanda_pucomex_chaves_v2',
-  auths: 'redpanda_pucomex_auths_v2'
+  chaves: 'redpanda_pucomex_chaves_v3',
+  auths: 'redpanda_pucomex_auths_v3'
 };
 
 function delay(ms = 260) {

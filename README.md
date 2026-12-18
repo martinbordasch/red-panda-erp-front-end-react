@@ -8,7 +8,7 @@ As requisições a um servidor back-end são simuladas por meio da leitura assí
 
 ## Principais Funcionalidades
 
-- **Painel de chaves de acesso (`/`):** listagem responsiva em formato tabular/lista, busca textual por CNPJ raiz, CPF, descrição ou `Client-Id`, filtros por ambiente (`Produção`, `Validação`, `Homologação`) e status (`Ativa`, `Expirando`, `Revogada`), além de simulação controlada de erro de leitura.
+- **Painel de chaves de acesso (`/`):** listagem responsiva em formato tabular/lista, busca textual por CNPJ raiz, CPF, descrição ou `Client-Id`, filtros por ambiente (`Produção` e `Validação`) e status (`Ativa`, `Expirando`, `Revogada`), além de simulação controlada de erro de leitura.
 - **Detalhes e simulador de autenticação (`/chaves/:id`):** visualização dos metadados da chave com `Client-Secret` mascarado, simulador do endpoint `/api/autenticar/chave-acesso` gerando `X-CSRF-Token` fictício (HTTP 200) ou erros de domínio (`PLAT-ER8008`, `PUCX-ER0102`), ações de revogação e exclusão com modal de confirmação.
 - **Cadastro e edição (`/chaves/nova` e `/chaves/:id/editar`):** formulário controlado com validação de CPF (11 dígitos) e CNPJ raiz (8 dígitos), prevenção de duplicidade por `(fiscalId, ambiente)` e redirecionamento com aviso contextual.
 - **Histórico de autenticações (`/autenticacoes`):** consulta consolidada das tentativas de autenticação, filtros por resultado HTTP e ambiente, tooltips explicativas para códigos de erro do Portal Único e restauração dos dados JSON iniciais.

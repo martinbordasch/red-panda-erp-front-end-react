@@ -9,11 +9,6 @@
       "value": "validacao",
       "label": "Validação (Treinamento)",
       "baseUrl": "https://val.portalunico.siscomex.gov.br/portal/"
-    },
-    {
-      "value": "homologacao",
-      "label": "Homologação (SERPRO)",
-      "baseUrl": "https://hom.pucomex.serpro.gov.br/portal/"
     }
   ],
   "roleTypes": [
